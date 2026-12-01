@@ -21,7 +21,7 @@ All text lives in `src/data/`. Every visible string has an `en` and a `vi` versi
 
 | File | What it holds |
 | --- | --- |
-| `profile.ts` | Name, about text, the three facts, and contact channels. Phone, Zalo and LinkedIn are listed but stay hidden until you fill in their `href`. |
+| `profile.ts` | Name, about text and contact channels (email, LinkedIn, GitHub). The phone entry stays hidden until you fill in its `href`. |
 | `projects.ts` | The projects shown on the page, with screenshots from `public/images/projects/`. Only finished work with a live site or public releases is listed. |
 | `skills.ts` | Skill groups and the projects each group was used in |
 | `background.ts` | Education and other experience |

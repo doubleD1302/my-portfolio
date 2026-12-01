@@ -23,7 +23,7 @@ export const ui = {
   language: { en: 'Language', vi: 'Ngôn ngữ' },
   themeToDark: { en: 'Switch to dark theme', vi: 'Chuyển sang giao diện tối' },
   themeToLight: { en: 'Switch to light theme', vi: 'Chuyển sang giao diện sáng' },
-  downloadCv: { en: 'Download CV', vi: 'Tải CV' },
+  downloadCv: { en: 'Download résumé', vi: 'Tải CV' },
   photoAlt: { en: 'Portrait of Nguyễn Đức Đạt', vi: 'Ảnh chân dung Nguyễn Đức Đạt' },
   socialLabel: { en: 'Elsewhere', vi: 'Kênh khác' },
   projects: {
@@ -38,27 +38,37 @@ export const ui = {
   },
   contact: {
     lead: {
-      en: 'The best way to reach me is email or LinkedIn. You can also write directly below.',
-      vi: 'Cách tốt nhất để liên hệ là email hoặc LinkedIn. Bạn cũng có thể viết ngay bên dưới.'
+      en: 'I am looking for an internship or fresher role. If you have one in mind, email is the quickest way to reach me.',
+      vi: 'Tôi đang tìm vị trí thực tập hoặc fresher. Nếu anh/chị có vị trí phù hợp, gửi email là cách nhanh nhất để liên hệ với tôi.'
     },
     copy: { en: 'Copy', vi: 'Sao chép' },
     copied: { en: 'Copied', vi: 'Đã chép' },
     copyLabel: { en: 'Copy email address', vi: 'Sao chép địa chỉ email' },
-    formTitle: { en: 'Send a message', vi: 'Gửi tin nhắn' },
-    name: { en: 'Your name', vi: 'Tên của bạn' },
-    from: { en: 'Your email', vi: 'Email của bạn' },
-    message: { en: 'Message', vi: 'Nội dung' },
+    formTitle: { en: 'New message', vi: 'Thư mới' },
+    to: { en: 'To', vi: 'Đến' },
+    from: { en: 'From', vi: 'Từ' },
+    topic: { en: 'Subject', vi: 'Chủ đề' },
+    topics: [
+      { en: 'Internship', vi: 'Thực tập' },
+      { en: 'Fresher role', vi: 'Fresher' },
+      { en: 'Project', vi: 'Dự án' },
+      { en: 'Other', vi: 'Khác' }
+    ],
+    namePlaceholder: { en: 'Your name', vi: 'Họ và tên' },
+    company: { en: 'Company', vi: 'Công ty' },
+    companyPlaceholder: { en: 'Company (optional)', vi: 'Công ty (không bắt buộc)' },
+    message: { en: 'Message', vi: 'Lời nhắn' },
     messagePlaceholder: {
       en: 'Hi Đạt, we have an internship opening for…',
-      vi: 'Chào Đạt, bên mình đang tuyển thực tập…'
+      vi: 'Chào Đạt, bên mình đang tuyển thực tập vị trí…'
     },
-    send: { en: 'Open in email app', vi: 'Mở bằng ứng dụng email' },
+    send: { en: 'Send', vi: 'Gửi thư' },
     sendNote: {
-      en: 'This opens your email app with the message filled in. Nothing is stored on this site.',
-      vi: 'Nút này mở ứng dụng email của bạn với nội dung đã điền sẵn. Trang web không lưu lại gì.'
+      en: 'Opens your email app with everything filled in.',
+      vi: 'Mở ứng dụng email của bạn với nội dung đã điền sẵn.'
     },
-    subject: { en: 'Contact from your portfolio', vi: 'Liên hệ từ portfolio' },
-    required: { en: 'Please fill in your name and message.', vi: 'Vui lòng điền tên và nội dung.' }
+    errorName: { en: 'Please enter your name.', vi: 'Vui lòng nhập họ tên.' },
+    errorMessage: { en: 'Please write a short message.', vi: 'Vui lòng viết vài dòng lời nhắn.' }
   },
   footer: {
     built: {
@@ -68,4 +78,4 @@ export const ui = {
     source: { en: 'Source code', vi: 'Mã nguồn' }
   },
   newTab: { en: '(opens in a new tab)', vi: '(mở thẻ mới)' }
-} satisfies Record<string, Text | Record<string, Text>>;
+} satisfies Record<string, Text | Record<string, Text | Text[]>>;

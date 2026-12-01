@@ -106,25 +106,61 @@ async function copyEmail(button: HTMLButtonElement): Promise<void> {
   }, 2000);
 }
 
-/** The form has no backend: it opens the visitor's email app with the message filled in. */
+/** Swap the footer note for an error message (or back). */
+function showFormError(form: HTMLFormElement, message: string | null): void {
+  const error = form.querySelector<HTMLElement>('[data-form-error]');
+  const note = form.querySelector<HTMLElement>('[data-form-note]');
+  if (error) {
+    error.textContent = message ?? '';
+    error.hidden = !message;
+  }
+  if (note) note.hidden = Boolean(message);
+}
+
+// Clear a field's error as soon as the visitor edits it.
+document.addEventListener('input', event => {
+  const el = event.target as HTMLElement;
+  if (!el.matches('[data-contact-form] [aria-invalid]')) return;
+  el.removeAttribute('aria-invalid');
+  const form = el.closest<HTMLFormElement>('form');
+  if (form && !form.querySelector('[aria-invalid]')) showFormError(form, null);
+});
+
+/** The form has no backend: it opens the visitor's email app with the note filled in. */
 function submitContactForm(form: HTMLFormElement): void {
   const data = new FormData(form);
-  const name = String(data.get('name') ?? '').trim();
-  const from = String(data.get('from') ?? '').trim();
-  const message = String(data.get('message') ?? '').trim();
-  const error = form.querySelector<HTMLElement>('[data-form-error]');
+  const field = (key: string) => String(data.get(key) ?? '').trim();
+  const name = field('name');
+  const company = field('company');
+  const topic = field('topic');
+  const message = field('message');
 
-  if (!name || !message) {
-    if (error) error.hidden = false;
-    form.querySelector<HTMLElement>(!name ? '[name="name"]' : '[name="message"]')?.focus();
+  // Check in display order so the message points at the first problem.
+  const problems: Array<[string, string]> = [];
+  if (!name) problems.push(['name', t(ui.contact.errorName)]);
+  if (!message) problems.push(['message', t(ui.contact.errorMessage)]);
+
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  if (problems.length) {
+    problems.forEach(([key]) => form.querySelector(`[name="${key}"]`)?.setAttribute('aria-invalid', 'true'));
+    showFormError(form, problems[0][1]);
+    form.querySelector<HTMLElement>(`[name="${problems[0][0]}"]`)?.focus();
     return;
   }
-  if (error) error.hidden = true;
+  showFormError(form, null);
 
-  const body = `${message}\n\n— ${name}${from ? ` (${from})` : ''}`;
-  const subject = `${t(ui.contact.subject)}: ${name}`;
+  // The visitor sends from their own mail app, so their address is already on the email.
+  const subject = `[${topic}] ${name}${company ? ` · ${company}` : ''}`;
+  const body = `${message}\n\n— ${[name, company].filter(Boolean).join(' · ')}`;
   window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+document.addEventListener('submit', event => {
+  const form = (event.target as HTMLElement).closest<HTMLFormElement>('[data-contact-form]');
+  if (!form) return;
+  event.preventDefault();
+  submitContactForm(form);
+});
 
 document.addEventListener('click', event => {
   const target = event.target as HTMLElement | null;
@@ -143,13 +179,6 @@ document.addEventListener('click', event => {
   } else if (action?.dataset.action === 'copy-email') {
     void copyEmail(action as HTMLButtonElement);
   }
-});
-
-document.addEventListener('submit', event => {
-  const form = (event.target as HTMLElement).closest<HTMLFormElement>('[data-contact-form]');
-  if (!form) return;
-  event.preventDefault();
-  submitContactForm(form);
 });
 
 // A soft light that follows the pointer on large screens (CSS turns it off elsewhere).

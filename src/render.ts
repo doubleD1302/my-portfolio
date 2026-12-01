@@ -2,7 +2,7 @@ import { getLang, t } from './i18n';
 import { icons, type IconName } from './icons';
 import { escapeHtml as e } from './utils/dom';
 import { getTheme } from './utils/theme';
-import { profile, facts, visibleChannels, type Channel } from './data/profile';
+import { profile, facts, visibleChannels, email, type Channel } from './data/profile';
 import { projects, smallProjects, type Project, type ProjectLink } from './data/projects';
 import { skillGroups } from './data/skills';
 import { background } from './data/background';
@@ -70,7 +70,10 @@ function sidebar(): string {
         <h1 class="name"><a href="#top">${e(profile.name)}</a></h1>
         <p class="role">${e(t(profile.role))}</p>
         <p class="tagline">${e(t(profile.tagline))}</p>
-        <a class="button button-primary cv-button" href="${e(profile.cvUrl)}" download>${icons.download(16)}<span>${e(t(ui.downloadCv))}</span></a>
+        <a class="ink-button resume-button" href="${e(profile.cvUrl)}" download>
+          <span class="ink-button-main">${e(t(ui.downloadCv))}</span>
+          <span class="ink-button-side">PDF · 52 KB${icons.download(14)}</span>
+        </a>
         <nav class="section-nav" aria-label="${e(t(ui.nav.label))}">
           <ul>
             ${SECTION_IDS.map(
@@ -95,9 +98,18 @@ function aboutSection(): string {
     <section class="section" id="about" data-section="about" data-anchor="about" aria-labelledby="about-title">
       ${sectionHead('about', t(ui.nav.about))}
       <div class="about-text">${profile.about.map(p => `<p>${e(t(p))}</p>`).join('')}</div>
-      <ul class="facts">
-        ${facts.map(f => `<li><span class="fact-value">${e(f.value)}</span><span class="fact-label">${e(t(f.label))}</span></li>`).join('')}
-      </ul>
+      <dl class="spec">
+        ${facts
+          .map(
+            f => `
+          <div class="spec-row">
+            <dt>${e(t(f.label))}</dt>
+            <span class="spec-leader" aria-hidden="true"></span>
+            <dd><strong>${e(t(f.value))}</strong>${f.note ? `<span>${e(t(f.note))}</span>` : ''}</dd>
+          </div>`
+          )
+          .join('')}
+      </dl>
     </section>`;
 }
 
@@ -237,46 +249,66 @@ function journeySection(): string {
     </section>`;
 }
 
-function channelCard(c: Channel): string {
-  const body = `
-    <span class="channel-icon">${icons[channelIcon(c.id)](20)}</span>
-    <span class="channel-text"><span class="channel-label">${e(t(c.label))}</span><span class="channel-value">${e(c.value)}</span></span>`;
-  const link = c.href.startsWith('http') ? ext(c.href, body, 'class="channel-link"') : `<a class="channel-link" href="${e(c.href)}">${body}</a>`;
-  const copy =
-    c.id === 'email'
-      ? `<button type="button" class="copy-button" data-action="copy-email" aria-label="${e(t(ui.contact.copyLabel))}">${icons.copy(15)}<span data-copy-text>${e(t(ui.contact.copy))}</span></button>`
-      : '';
-  return `<li class="channel channel-${c.id}">${link}${copy}</li>`;
+function contactRow(c: Channel): string {
+  let value: string;
+  if (c.id === 'email') {
+    value = `
+      <a href="${e(c.href)}">${e(c.value)}</a>
+      <button type="button" class="copy-text" data-action="copy-email" aria-label="${e(t(ui.contact.copyLabel))}">${icons.copy(13)}<span data-copy-text>${e(t(ui.contact.copy))}</span></button>
+      <span class="visually-hidden" aria-live="polite" data-copy-status></span>`;
+  } else if (c.href.startsWith('http')) {
+    value = ext(c.href, `${e(c.value)}${icons.arrowUpRight(13)}`);
+  } else {
+    value = `<a href="${e(c.href)}">${e(c.value)}</a>`;
+  }
+  return `<div class="contact-row"><dt>${e(t(c.label))}</dt><dd>${value}</dd></div>`;
+}
+
+function composerField(label: string, forId: string, control: string): string {
+  return `<div class="composer-field"><label for="${forId}">${e(label)}</label><div class="composer-control">${control}</div></div>`;
 }
 
 function contactSection(): string {
+  const c = ui.contact;
   return `
     <section class="section" id="contact" data-section="contact" data-anchor="contact" aria-labelledby="contact-title">
       ${sectionHead('contact', t(ui.nav.contact))}
-      <p class="contact-lead">${e(t(ui.contact.lead))}</p>
-      <ul class="channels">${visibleChannels().map(channelCard).join('')}</ul>
-      <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+      <p class="contact-lead">${e(t(c.lead))}</p>
+      <dl class="contact-list">${visibleChannels().map(contactRow).join('')}</dl>
 
-      <form class="contact-form" data-contact-form novalidate>
-        <h3>${e(t(ui.contact.formTitle))}</h3>
-        <div class="form-row">
-          <label>
-            <span>${e(t(ui.contact.name))}</span>
-            <input name="name" type="text" autocomplete="name" required />
-          </label>
-          <label>
-            <span>${e(t(ui.contact.from))}</span>
-            <input name="from" type="email" autocomplete="email" />
-          </label>
+      <form class="composer" data-contact-form novalidate aria-labelledby="composer-title">
+        <div class="window-bar composer-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="composer-title">${e(t(c.formTitle))}</span></div>
+        <div class="composer-field composer-field-static"><span class="composer-label">${e(t(c.to))}</span><span class="composer-to">${e(email)}</span></div>
+        ${composerField(
+          t(c.from),
+          'contact-name',
+          `<input id="contact-name" name="name" type="text" autocomplete="name" required placeholder="${e(t(c.namePlaceholder))}" />
+           <span class="composer-divider" aria-hidden="true"></span>
+           <input id="contact-company" name="company" type="text" autocomplete="organization" aria-label="${e(t(c.company))}" placeholder="${e(t(c.companyPlaceholder))}" />`
+        )}
+        <div class="composer-field composer-topics" role="radiogroup" aria-labelledby="contact-topic-label">
+          <span class="composer-label" id="contact-topic-label">${e(t(c.topic))}</span>
+          <div class="composer-control topic-options">
+            ${c.topics
+              .map(
+                (topic, i) => `
+              <label class="topic">
+                <input type="radio" name="topic" value="${e(t(topic))}"${i === 0 ? ' checked' : ''} />
+                <span>${e(t(topic))}</span>
+              </label>`
+              )
+              .join('')}
+          </div>
         </div>
-        <label>
-          <span>${e(t(ui.contact.message))}</span>
-          <textarea name="message" rows="5" required placeholder="${e(t(ui.contact.messagePlaceholder))}"></textarea>
-        </label>
-        <p class="form-error" data-form-error role="alert" hidden>${e(t(ui.contact.required))}</p>
-        <div class="form-actions">
-          <button type="submit" class="button button-primary">${icons.send(16)}<span>${e(t(ui.contact.send))}</span></button>
-          <p class="form-note">${e(t(ui.contact.sendNote))}</p>
+        <label class="visually-hidden" for="contact-message">${e(t(c.message))}</label>
+        <textarea id="contact-message" class="composer-body" name="message" rows="6" required placeholder="${e(t(c.messagePlaceholder))}"></textarea>
+        <div class="composer-footer">
+          <p class="composer-note" data-form-note>${e(t(c.sendNote))}</p>
+          <p class="composer-error" data-form-error role="alert" hidden></p>
+          <button type="submit" class="ink-button">
+            <span class="ink-button-main">${e(t(c.send))}</span>
+            <span class="ink-button-side">${icons.arrowUpRight(14)}</span>
+          </button>
         </div>
       </form>
     </section>`;

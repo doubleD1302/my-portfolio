@@ -74,18 +74,20 @@ export const visibleChannels = (): Channel[] => channels.filter(c => c.href);
 
 export const email = channels[0].value;
 
-/** Numbers that can be checked on GitHub. Update them when they change. */
-export const facts: Array<{ value: string; label: Text }> = [
+/** Short spec-sheet rows under About. Numbers can be checked on GitHub; update them when they change. */
+export const facts: Array<{ label: Text; value: Text; note?: Text }> = [
   {
-    value: '4',
-    label: { en: 'platforms I have built for: web, iOS, Android, Windows', vi: 'nền tảng đã làm: web, iOS, Android, Windows' }
+    label: { en: 'Downloads', vi: 'Lượt tải' },
+    value: { en: '8,500+', vi: '8.500+' },
+    note: { en: 'Android & Windows apps, Dec 2026', vi: 'app Android & Windows, 12/2026' }
   },
   {
-    value: '8,500+',
-    label: { en: 'downloads of my Android and Windows apps (Dec 2026)', vi: 'lượt tải các app Android và Windows của tôi (12/2026)' }
+    label: { en: 'Platforms', vi: 'Nền tảng' },
+    value: { en: 'Web · iOS · Android · Windows', vi: 'Web · iOS · Android · Windows' }
   },
   {
-    value: '2027',
-    label: { en: 'expected graduation, Van Hien University', vi: 'dự kiến tốt nghiệp, Đại học Văn Hiến' }
+    label: { en: 'Graduating', vi: 'Tốt nghiệp' },
+    value: { en: '2027', vi: '2027' },
+    note: { en: 'Van Hien University', vi: 'Đại học Văn Hiến' }
   }
 ];
