@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://yourportfolio.example.com/</loc>
-    <lastmod>2026-09-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <loc>https://doubled1302.github.io/my-portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://doubled1302.github.io/my-portfolio/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://doubled1302.github.io/my-portfolio/?lang=vi" />
+    <lastmod>2026-12-01</lastmod>
   </url>
 </urlset>

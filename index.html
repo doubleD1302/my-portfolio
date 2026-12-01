@@ -1,78 +1,72 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <!-- Primary Meta Tags -->
-  <title>Nguyễn Đức Đạt | Software Developer</title>
-  <meta name="title" content="Nguyễn Đức Đạt | Software Developer" />
-  <meta name="description" content="Software developer portfolio of Nguyễn Đức Đạt showcasing web, desktop, database and full-stack development projects built with C#, Java, TypeScript, PHP, SQL Server, MySQL, TiDB Cloud, and Supabase." />
-  <meta name="keywords" content="Nguyễn Đức Đạt, Software Developer, Full-stack Developer, C#, WinForms, ADO.NET, Java, TypeScript, PHP, SQL Server, MySQL, TiDB Cloud, Supabase, PostgreSQL, Firebase" />
+  <!-- English is the default; src/main.ts swaps these when the visitor picks Vietnamese. -->
+  <title>Nguyễn Đức Đạt · Full-stack developer</title>
+  <meta name="description" content="Portfolio of Nguyễn Đức Đạt, a Software Engineering student building web, mobile and desktop apps with React, Node.js, Flutter, MySQL and PostgreSQL." />
   <meta name="author" content="Nguyễn Đức Đạt" />
-  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#f7f6f2" />
   <link rel="canonical" href="https://doubled1302.github.io/my-portfolio/" />
+  <link rel="alternate" hreflang="en" href="https://doubled1302.github.io/my-portfolio/?lang=en" />
+  <link rel="alternate" hreflang="vi" href="https://doubled1302.github.io/my-portfolio/?lang=vi" />
+  <link rel="alternate" hreflang="x-default" href="https://doubled1302.github.io/my-portfolio/" />
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="profile" />
   <meta property="og:url" content="https://doubled1302.github.io/my-portfolio/" />
-  <meta property="og:title" content="Nguyễn Đức Đạt | Full-stack Developer Intern" />
-  <meta property="og:description" content="Sinh viên Kỹ thuật phần mềm định hướng Full-stack Developer. Kinh nghiệm xây dựng ứng dụng POS, E-Commerce với React, TypeScript, PHP, Node.js, Supabase, MySQL và MongoDB." />
+  <meta property="og:title" content="Nguyễn Đức Đạt · Full-stack developer" />
+  <meta property="og:description" content="Software Engineering student. Web, mobile and desktop apps with React, Node.js, Flutter, MySQL and PostgreSQL." />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="vi_VN" />
   <meta property="og:image" content="https://doubled1302.github.io/my-portfolio/images/og-preview.png" />
-  <meta property="og:image:secure_url" content="https://doubled1302.github.io/my-portfolio/images/og-preview.png" />
-  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Nguyễn Đức Đạt - Full-stack Developer Intern Portfolio" />
-
-  <!-- Twitter Card -->
+  <meta property="og:image:alt" content="Nguyễn Đức Đạt, full-stack developer" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://doubled1302.github.io/my-portfolio/" />
-  <meta name="twitter:title" content="Nguyễn Đức Đạt | Full-stack Developer Intern" />
-  <meta name="twitter:description" content="Sinh viên Kỹ thuật phần mềm định hướng Full-stack Developer. Kinh nghiệm xây dựng ứng dụng POS, E-Commerce với React, TypeScript, PHP, Node.js, Supabase, MySQL và MongoDB." />
-  <meta name="twitter:image" content="https://doubled1302.github.io/my-portfolio/images/og-preview.png" />
-  <meta name="twitter:image:alt" content="Nguyễn Đức Đạt - Full-stack Developer Intern Portfolio" />
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
-  <!-- Google Fonts: Inter & JetBrains Mono (Preconnected for peak performance) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <!-- JSON-LD Structured Data -->
+  <!-- Set the theme before first paint so there is no light/dark flash. -->
+  <script>
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('portfolio_theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121211');
+    })();
+  </script>
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Nguyễn Đức Đạt",
-    "jobTitle": "Full-stack Developer Intern",
+    "jobTitle": "Full-stack developer",
     "url": "https://doubled1302.github.io/my-portfolio/",
-    "sameAs": [
-      "https://github.com/doubleD1302"
-    ],
-    "description": "Software Engineering student focused on Full-stack Development, POS systems, and database-driven software.",
-    "knowsAbout": [
-      "React", "TypeScript", "JavaScript",
-      "PHP", "Node.js", "Express.js",
-      "Supabase", "PostgreSQL", "MySQL", "MongoDB",
-      "Docker", "Tailwind CSS", "Bootstrap 5"
-    ]
+    "sameAs": ["https://github.com/doubleD1302"],
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Van Hien University" },
+    "knowsAbout": ["TypeScript", "React", "Node.js", "Express", "Flutter", "Python", "MySQL", "PostgreSQL", "Supabase", "MongoDB"]
   }
   </script>
 </head>
 <body>
-  <!-- Accessibility: Skip to Main Content -->
-  <a href="#main-content" class="sr-only" style="padding: 10px; background: var(--color-primary); color: #fff; z-index: 10000; top: 10px; left: 10px; border-radius: 4px;">
-    Skip to main content
-  </a>
-
-  <!-- Main Application Mount Point -->
   <div id="app"></div>
-
-  <!-- Vite TypeScript Entrypoint -->
+  <noscript>
+    <p style="max-width: 40rem; margin: 3rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif;">
+      Nguyễn Đức Đạt, full-stack developer. This page needs JavaScript.
+      Projects: <a href="https://github.com/doubleD1302">github.com/doubleD1302</a>.
+      Email: <a href="mailto:channelpha2005@gmail.com">channelpha2005@gmail.com</a>.
+    </p>
+  </noscript>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

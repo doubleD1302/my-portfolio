@@ -1,17 +1,14 @@
 {
   "name": "developer-portfolio",
-  "version": "1.0.0",
-  "description": "Modern, responsive, and technically deep Personal Developer Portfolio",
+  "version": "2.0.0",
+  "description": "Bilingual (EN/VI) portfolio of Nguyễn Đức Đạt",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "build:cv": "powershell -ExecutionPolicy Bypass -File ./scripts/build-cv.ps1",
+    "build:og": "powershell -ExecutionPolicy Bypass -File ./scripts/build-og.ps1",
     "preview": "vite preview"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.116.0",
-    "bootstrap": "^5.3.8"
   },
   "devDependencies": {
     "@types/node": "^22.20.3",

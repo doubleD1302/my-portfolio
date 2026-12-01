@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Source for public/images/og-preview.png (1200x630). Rebuild with: npm run build:og -->
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    html, body { width: 1200px; height: 630px; }
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 72px 80px;
+      background: #f7f6f2;
+      color: #1b1b19;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    .status { display: flex; align-items: center; gap: 12px; color: #5c5b56; font-size: 24px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #1f8a5b; }
+    h1 { margin-top: 28px; font-size: 92px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+    .role { margin-top: 18px; color: #5c5b56; font-size: 34px; font-weight: 500; }
+    .bottom { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 28px; border-top: 2px solid #e2e0d8; }
+    .stack { display: flex; gap: 10px; flex-wrap: wrap; max-width: 600px; }
+    .stack span { padding: 4px 12px; border: 2px solid #e2e0d8; border-radius: 6px; background: #fff; color: #5c5b56; font-family: 'JetBrains Mono', monospace; font-size: 20px; }
+    .url { color: #0d6a51; font-size: 24px; font-weight: 600; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div>
+    <p class="status"><span class="dot"></span>Open to internship and fresher roles</p>
+    <h1>Nguyễn Đức Đạt</h1>
+    <p class="role">Software Engineering student · Full-stack developer</p>
+  </div>
+  <div class="bottom">
+    <div class="stack">
+      <span>React</span><span>TypeScript</span><span>Node.js</span><span>Flutter</span><span>Python</span><span>MySQL</span><span>PostgreSQL</span>
+    </div>
+    <p class="url">doubled1302.github.io/my-portfolio</p>
+  </div>
+</body>
+</html>

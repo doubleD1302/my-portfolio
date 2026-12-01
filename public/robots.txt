@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yourportfolio.example.com/sitemap.xml
+Sitemap: https://doubled1302.github.io/my-portfolio/sitemap.xml
