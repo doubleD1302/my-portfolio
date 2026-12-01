@@ -1,225 +1,308 @@
 import { getLang, t } from './i18n';
-import { icons } from './icons';
+import { icons, type IconName } from './icons';
 import { escapeHtml as e } from './utils/dom';
 import { getTheme } from './utils/theme';
-import { profile, facts } from './data/profile';
-import { featuredProjects, sideProjects, type FeaturedProject, type ProjectLink } from './data/projects';
+import { profile, facts, visibleChannels, type Channel } from './data/profile';
+import { projects, smallProjects, type Project, type ProjectLink } from './data/projects';
 import { skillGroups } from './data/skills';
 import { background } from './data/background';
 import { ui } from './data/ui';
 
+export const SECTION_IDS = ['about', 'projects', 'skills', 'journey', 'contact'] as const;
+
 /** Link that opens in a new tab, with a hint for screen readers. */
-function externalLink(href: string, content: string, className = ''): string {
-  const cls = className ? ` class="${className}"` : '';
-  return `<a${cls} href="${e(href)}" target="_blank" rel="noopener noreferrer">${content}<span class="visually-hidden"> ${e(t(ui.newTab))}</span></a>`;
+function ext(href: string, content: string, attrs = ''): string {
+  return `<a href="${e(href)}" target="_blank" rel="noopener noreferrer"${attrs ? ' ' + attrs : ''}>${content}<span class="visually-hidden"> ${e(t(ui.newTab))}</span></a>`;
 }
 
-function themeButtonLabel(): string {
+export function themeButtonLabel(): string {
   return getTheme() === 'dark' ? t(ui.themeToLight) : t(ui.themeToDark);
 }
 
 export function themeButtonInner(): string {
-  return getTheme() === 'dark' ? icons.sun(18) : icons.moon(18);
+  return getTheme() === 'dark' ? icons.sun(17) : icons.moon(17);
 }
 
-function header(): string {
+const channelIcon = (id: Channel['id']): IconName =>
+  ({ email: 'mail', phone: 'phone', linkedin: 'linkedin', github: 'github' } as const)[id];
+
+function controls(): string {
   const lang = getLang();
-  const navItems: Array<[string, string]> = [
-    ['work', t(ui.nav.work)],
-    ['skills', t(ui.nav.skills)],
-    ['background', t(ui.nav.background)],
-    ['contact', t(ui.nav.contact)]
-  ];
+  return `
+    <div class="controls">
+      <div class="lang-switch" role="group" aria-label="${e(t(ui.language))}">
+        <button type="button" data-lang="en" lang="en" aria-pressed="${lang === 'en'}">EN</button>
+        <button type="button" data-lang="vi" lang="vi" aria-pressed="${lang === 'vi'}">VI</button>
+      </div>
+      <button type="button" class="icon-button" data-action="theme" aria-label="${e(themeButtonLabel())}">${themeButtonInner()}</button>
+    </div>`;
+}
+
+function sidebar(): string {
+  const navLabels: Record<(typeof SECTION_IDS)[number], string> = {
+    about: t(ui.nav.about),
+    projects: t(ui.nav.projects),
+    skills: t(ui.nav.skills),
+    journey: t(ui.nav.journey),
+    contact: t(ui.nav.contact)
+  };
+
+  const socials = visibleChannels()
+    .map(c => {
+      const icon = icons[channelIcon(c.id)](20);
+      const label = `<span class="visually-hidden">${e(t(c.label))}</span>`;
+      return c.href.startsWith('http')
+        ? `<li>${ext(c.href, icon + label, `title="${e(t(c.label))}"`)}</li>`
+        : `<li><a href="${e(c.href)}" title="${e(t(c.label))}">${icon}${label}</a></li>`;
+    })
+    .join('');
 
   return `
-    <header class="site-header" data-header>
-      <div class="container header-inner">
-        <a class="brand" href="#top">${e(profile.name)}</a>
-        <nav class="site-nav" aria-label="${e(t(ui.nav.label))}">
+    <header class="sidebar">
+      <div class="sidebar-top">
+        <div class="identity">
+          <img class="avatar" src="${e(profile.avatarUrl)}" width="354" height="472" alt="${e(t(ui.photoAlt))}" />
+          <div>
+            <p class="status"><span class="status-dot" aria-hidden="true"></span>${e(t(profile.status))}</p>
+            <p class="location">${e(t(profile.location))}</p>
+          </div>
+        </div>
+        <h1 class="name"><a href="#top">${e(profile.name)}</a></h1>
+        <p class="role">${e(t(profile.role))}</p>
+        <p class="tagline">${e(t(profile.tagline))}</p>
+        <a class="button button-primary cv-button" href="${e(profile.cvUrl)}" download>${icons.download(16)}<span>${e(t(ui.downloadCv))}</span></a>
+        <nav class="section-nav" aria-label="${e(t(ui.nav.label))}">
           <ul>
-            ${navItems.map(([id, label]) => `<li><a href="#${id}">${e(label)}</a></li>`).join('')}
+            ${SECTION_IDS.map(
+              id => `<li><a href="#${id}" data-nav="${id}"><span class="nav-line" aria-hidden="true"></span><span class="nav-text">${e(navLabels[id])}</span></a></li>`
+            ).join('')}
           </ul>
         </nav>
-        <div class="header-actions">
-          <div class="lang-switch" role="group" aria-label="${e(t(ui.language))}">
-            <button type="button" data-lang="en" lang="en" aria-pressed="${lang === 'en'}">EN</button>
-            <button type="button" data-lang="vi" lang="vi" aria-pressed="${lang === 'vi'}">VI</button>
-          </div>
-          <button type="button" class="icon-button" data-action="theme" aria-label="${e(themeButtonLabel())}">${themeButtonInner()}</button>
-          <a class="button button-small" href="${e(profile.cvUrl)}" download>${icons.download(14)}<span>${e(t(ui.cv))}</span></a>
-        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <ul class="socials" aria-label="${e(t(ui.socialLabel))}">${socials}</ul>
+        ${controls()}
       </div>
     </header>`;
 }
 
-function hero(): string {
+function sectionHead(id: string, title: string): string {
+  return `<h2 class="section-title" id="${id}-title"><span>${e(title)}</span></h2>`;
+}
+
+function aboutSection(): string {
   return `
-    <section class="hero" id="top" data-anchor="top" aria-labelledby="hero-name">
-      <div class="container hero-inner">
-        <div class="hero-text">
-          <p class="hero-status"><span class="status-dot" aria-hidden="true"></span>${e(t(profile.status))} · ${e(t(profile.location))}</p>
-          <h1 id="hero-name">${e(profile.name)}</h1>
-          <p class="hero-role">${e(t(profile.role))}</p>
-          <p class="hero-intro">${e(t(profile.intro))}</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#work"><span>${e(t(ui.hero.seeWork))}</span>${icons.arrowDown(16)}</a>
-            <a class="button" href="${e(profile.cvUrl)}" download>${icons.download(16)}<span>${e(t(ui.hero.downloadCv))}</span></a>
-            ${externalLink(profile.github, `${icons.github(16)}<span>GitHub</span>`, 'button button-quiet')}
-          </div>
+    <section class="section" id="about" data-section="about" data-anchor="about" aria-labelledby="about-title">
+      ${sectionHead('about', t(ui.nav.about))}
+      <div class="about-text">${profile.about.map(p => `<p>${e(t(p))}</p>`).join('')}</div>
+      <ul class="facts">
+        ${facts.map(f => `<li><span class="fact-value">${e(f.value)}</span><span class="fact-label">${e(t(f.label))}</span></li>`).join('')}
+      </ul>
+    </section>`;
+}
+
+function linkLabel(link: ProjectLink): string {
+  if (link.label) return t(link.label);
+  return link.kind === 'live' ? t(ui.projects.live) : link.kind === 'source' ? t(ui.projects.source) : t(ui.projects.releases);
+}
+
+function projectMedia(p: Project): string {
+  const primary = p.links[0];
+  const media = p.media;
+  const alt = e(t(media.alt));
+  const img = (src: string, w: number, h: number, a = alt) =>
+    `<img src="${e(src)}" width="${w}" height="${h}" alt="${a}" loading="lazy" decoding="async" />`;
+  let inner: string;
+
+  switch (media.kind) {
+    case 'screen':
+      inner = `
+        <span class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>${e(new URL(primary.url).host)}</span></span>
+        ${img(media.src, media.width, media.height)}`;
+      break;
+    case 'window':
+      inner = `
+        <span class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>${e(media.title)}</span></span>
+        ${img(media.src, media.width, media.height)}`;
+      break;
+    case 'diagram':
+      inner = `<span class="diagram">${img(media.src, media.width, media.height)}</span>`;
+      break;
+    case 'phones':
+      inner = `<span class="phones">${media.srcs.map((src, i) => img(src, media.width, media.height, i === 0 ? alt : '')).join('')}</span>`;
+      break;
+    case 'appicon':
+      inner = `
+        <span class="appicon appicon-${media.theme}">
+          ${img(media.src, 320, 320)}
+          <span class="appicon-title">${e(media.title)}</span>
+          <span class="appicon-platform">${e(media.platform)}</span>
+          <span class="appicon-features">${media.features.map(f => `<span>${e(f)}</span>`).join('')}</span>
+        </span>`;
+      break;
+  }
+
+  return ext(primary.url, inner, `class="project-media project-media-${p.media.kind}" tabindex="-1" aria-hidden="true"`);
+}
+
+function projectCard(p: Project, index: number): string {
+  const primary = p.links[0];
+  return `
+    <article class="project" id="project-${p.id}" data-anchor="project-${p.id}" aria-labelledby="project-${p.id}-title">
+      ${projectMedia(p)}
+      <div class="project-body">
+        <p class="project-kicker"><span class="project-index">${String(index + 1).padStart(2, '0')}</span>${e(t(p.tagline))}</p>
+        <div class="project-head">
+          <h3 id="project-${p.id}-title">${ext(primary.url, `${e(p.name)}${icons.arrowUpRight(18)}`, 'class="project-title"')}</h3>
+          ${p.metric ? `<span class="project-metric">${e(t(p.metric))}</span>` : ''}
         </div>
-        <img class="hero-photo" src="${e(profile.avatarUrl)}" width="354" height="472" alt="${e(t(ui.hero.photoAlt))}" />
-      </div>
-      <div class="container">
-        <ul class="facts">
-          ${facts
-            .map(f => `<li><span class="fact-value">${e(f.value)}</span><span class="fact-label">${e(t(f.label))}</span></li>`)
+        <p class="project-context">${e(p.year)} · ${e(t(p.context))}</p>
+        <p class="project-summary">${e(t(p.summary))}</p>
+        <ul class="project-points">${p.points.map(pt => `<li>${e(t(pt))}</li>`).join('')}</ul>
+        <ul class="pills" aria-label="Stack">${p.stack.map(s => `<li>${e(s)}</li>`).join('')}</ul>
+        <div class="project-links">
+          ${p.links
+            .map(l => ext(l.url, `${l.kind === 'live' ? icons.arrowUpRight(15) : l.kind === 'source' ? icons.github(15) : icons.tag(15)}<span>${e(linkLabel(l))}</span>`, 'class="text-link"'))
             .join('')}
-        </ul>
+        </div>
       </div>
-    </section>`;
-}
-
-function section(id: string, title: string, intro: string | null, body: string): string {
-  return `
-    <section class="section" id="${id}" data-anchor="${id}" aria-labelledby="${id}-title">
-      <div class="container section-inner">
-        <header class="section-head">
-          <h2 id="${id}-title">${e(title)}</h2>
-          ${intro ? `<p>${e(intro)}</p>` : ''}
-        </header>
-        <div class="section-body">${body}</div>
-      </div>
-    </section>`;
-}
-
-function projectLink(link: ProjectLink): string {
-  const label = link.label ? t(link.label) : link.kind === 'live' ? t(ui.work.live) : t(ui.work.source);
-  const icon = link.kind === 'source' ? icons.github(14) : icons.arrowUpRight(14);
-  return externalLink(link.url, `${icon}<span>${e(label)}</span>`, `project-link project-link-${link.kind}`);
-}
-
-function featured(project: FeaturedProject): string {
-  return `
-    <article class="project" id="project-${project.id}" data-anchor="project-${project.id}" aria-labelledby="project-${project.id}-title">
-      <div class="project-head">
-        <h3 id="project-${project.id}-title">${e(project.name)}</h3>
-        <p class="project-tagline">${e(t(project.tagline))}</p>
-      </div>
-      <p class="project-meta">${e(project.year)} · ${e(t(project.context))}</p>
-      <p class="project-summary">${e(t(project.summary))}</p>
-      <ul class="project-points">
-        ${project.points.map(p => `<li>${e(t(p))}</li>`).join('')}
-      </ul>
-      <ul class="tags" aria-label="Stack">
-        ${project.stack.map(s => `<li>${e(s)}</li>`).join('')}
-      </ul>
-      <div class="project-links">${project.links.map(projectLink).join('')}</div>
     </article>`;
 }
 
-function workSection(): string {
-  return section('work', t(ui.work.title), t(ui.work.intro), featuredProjects.map(featured).join(''));
-}
-
-function moreSection(): string {
-  const items = sideProjects
-    .map(
-      p => `
-      <li class="side-item">
-        <h3>${externalLink(p.url, `${e(p.name)}${icons.arrowUpRight(14)}`)}</h3>
-        <p>${e(t(p.description))}</p>
-        <p class="side-stack">${p.stack.map(e).join(' · ')}</p>
-      </li>`
-    )
-    .join('');
-
-  const body = `
-    <ul class="side-list">${items}</ul>
-    <p class="more-link">${externalLink(profile.github + '?tab=repositories', `<span>${e(t(ui.more.all))}</span>${icons.arrowUpRight(14)}`)}</p>`;
-
-  return section('more', t(ui.more.title), t(ui.more.intro), body);
+function projectsSection(): string {
+  return `
+    <section class="section" id="projects" data-section="projects" data-anchor="projects" aria-labelledby="projects-title">
+      ${sectionHead('projects', t(ui.nav.projects))}
+      <div class="project-list">${projects.map(projectCard).join('')}</div>
+      <h3 class="subsection-title">${e(t(ui.projects.otherTitle))}</h3>
+      <ul class="small-projects">
+        ${smallProjects
+          .map(
+            s => `
+          <li class="small-project">
+            <div class="small-project-head">
+              <h4>${ext(s.url, `${e(s.name)}${icons.arrowUpRight(15)}`, 'class="small-project-title"')}</h4>
+              <span class="small-project-kind">${e(t(s.kind))}</span>
+            </div>
+            <p>${e(t(s.description))}</p>
+            <p class="small-project-stack">${s.stack.map(e).join(' · ')}</p>
+          </li>`
+          )
+          .join('')}
+      </ul>
+      <p class="after-list">${ext('https://github.com/doubleD1302?tab=repositories', `<span>${e(t(ui.projects.more))}</span>${icons.arrowUpRight(15)}`, 'class="text-link"')}</p>
+    </section>`;
 }
 
 function skillsSection(): string {
-  const rows = skillGroups
-    .map(
-      g => `
-      <div class="skill-row">
-        <dt>${e(t(g.title))}</dt>
-        <dd>
-          <ul class="tags">${g.items.map(i => `<li>${e(i)}</li>`).join('')}</ul>
-          <p class="used-in">${e(t(ui.skills.usedIn))}: ${g.usedIn.map(e).join(', ')}</p>
-        </dd>
-      </div>`
-    )
-    .join('');
-
-  return section('skills', t(ui.skills.title), t(ui.skills.intro), `<dl class="skills">${rows}</dl>`);
+  return `
+    <section class="section" id="skills" data-section="skills" data-anchor="skills" aria-labelledby="skills-title">
+      ${sectionHead('skills', t(ui.nav.skills))}
+      <dl class="skills">
+        ${skillGroups
+          .map(
+            g => `
+          <div class="skill-group">
+            <dt>${e(t(g.title))}</dt>
+            <dd>
+              <ul class="pills pills-quiet">${g.items.map(i => `<li>${e(i)}</li>`).join('')}</ul>
+              <p class="used-in">${e(t(ui.skills.usedIn))}: ${g.usedIn.map(e).join(', ')}</p>
+            </dd>
+          </div>`
+          )
+          .join('')}
+      </dl>
+    </section>`;
 }
 
-function backgroundSection(): string {
-  const items = background
-    .map(
-      b => `
-      <li class="timeline-item">
-        <p class="timeline-period">${e(t(b.period))}</p>
-        <div>
-          <h3>${e(t(b.title))}</h3>
-          <p class="timeline-place">${e(t(b.place))}</p>
-          <p>${e(t(b.description))}</p>
-        </div>
-      </li>`
-    )
-    .join('');
+function journeySection(): string {
+  return `
+    <section class="section" id="journey" data-section="journey" data-anchor="journey" aria-labelledby="journey-title">
+      ${sectionHead('journey', t(ui.nav.journey))}
+      <ol class="timeline">
+        ${background
+          .map(
+            b => `
+          <li class="timeline-item">
+            <p class="timeline-period">${e(t(b.period))}</p>
+            <div>
+              <h3>${e(t(b.title))}</h3>
+              <p class="timeline-place">${e(t(b.place))}</p>
+              <p class="timeline-text">${e(t(b.description))}</p>
+            </div>
+          </li>`
+          )
+          .join('')}
+      </ol>
+    </section>`;
+}
 
-  return section('background', t(ui.background.title), null, `<ol class="timeline">${items}</ol>`);
+function channelCard(c: Channel): string {
+  const body = `
+    <span class="channel-icon">${icons[channelIcon(c.id)](20)}</span>
+    <span class="channel-text"><span class="channel-label">${e(t(c.label))}</span><span class="channel-value">${e(c.value)}</span></span>`;
+  const link = c.href.startsWith('http') ? ext(c.href, body, 'class="channel-link"') : `<a class="channel-link" href="${e(c.href)}">${body}</a>`;
+  const copy =
+    c.id === 'email'
+      ? `<button type="button" class="copy-button" data-action="copy-email" aria-label="${e(t(ui.contact.copyLabel))}">${icons.copy(15)}<span data-copy-text>${e(t(ui.contact.copy))}</span></button>`
+      : '';
+  return `<li class="channel channel-${c.id}">${link}${copy}</li>`;
 }
 
 function contactSection(): string {
-  const body = `
-    <p class="contact-text">${e(t(ui.contact.text))}</p>
-    <div class="contact-email">
-      <a class="email-link" href="mailto:${e(profile.email)}">${e(profile.email)}</a>
-      <button type="button" class="button button-small" data-action="copy-email" aria-label="${e(t(ui.contact.copyLabel))}">
-        ${icons.copy(14)}<span data-copy-text>${e(t(ui.contact.copy))}</span>
-      </button>
+  return `
+    <section class="section" id="contact" data-section="contact" data-anchor="contact" aria-labelledby="contact-title">
+      ${sectionHead('contact', t(ui.nav.contact))}
+      <p class="contact-lead">${e(t(ui.contact.lead))}</p>
+      <ul class="channels">${visibleChannels().map(channelCard).join('')}</ul>
       <span class="visually-hidden" aria-live="polite" data-copy-status></span>
-    </div>
-    <ul class="contact-links">
-      <li>${externalLink(profile.github, `${icons.github(16)}<span>github.com/${e(profile.githubHandle)}</span>`)}</li>
-      <li>${externalLink(profile.facebook, `${icons.facebook(16)}<span>Facebook</span>`)}</li>
-      <li><a href="${e(profile.cvUrl)}" download>${icons.download(16)}<span>${e(t(ui.hero.downloadCv))} (PDF)</span></a></li>
-    </ul>`;
 
-  return section('contact', t(ui.contact.title), null, body);
+      <form class="contact-form" data-contact-form novalidate>
+        <h3>${e(t(ui.contact.formTitle))}</h3>
+        <div class="form-row">
+          <label>
+            <span>${e(t(ui.contact.name))}</span>
+            <input name="name" type="text" autocomplete="name" required />
+          </label>
+          <label>
+            <span>${e(t(ui.contact.from))}</span>
+            <input name="from" type="email" autocomplete="email" />
+          </label>
+        </div>
+        <label>
+          <span>${e(t(ui.contact.message))}</span>
+          <textarea name="message" rows="5" required placeholder="${e(t(ui.contact.messagePlaceholder))}"></textarea>
+        </label>
+        <p class="form-error" data-form-error role="alert" hidden>${e(t(ui.contact.required))}</p>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary">${icons.send(16)}<span>${e(t(ui.contact.send))}</span></button>
+          <p class="form-note">${e(t(ui.contact.sendNote))}</p>
+        </div>
+      </form>
+    </section>`;
 }
 
 function footer(): string {
-  const year = new Date().getFullYear();
   return `
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>© ${year} ${e(profile.name)}</p>
-        <p>${e(t(ui.footer.built))} ${externalLink(profile.sourceUrl, e(t(ui.footer.source)))}</p>
-      </div>
+      <p>${e(t(ui.footer.built))} ${ext(profile.sourceUrl, e(t(ui.footer.source)), 'class="text-link"')}</p>
+      <p>© ${new Date().getFullYear()} ${e(profile.name)}</p>
     </footer>`;
 }
 
 export function renderApp(): string {
   return `
     <a class="skip-link" href="#main">${e(t(ui.skipLink))}</a>
-    ${header()}
-    <main id="main" tabindex="-1">
-      ${hero()}
-      ${workSection()}
-      ${moreSection()}
-      ${skillsSection()}
-      ${backgroundSection()}
-      ${contactSection()}
-    </main>
-    ${footer()}`;
-}
-
-export function themeButtonAriaLabel(): string {
-  return themeButtonLabel();
+    <div class="spotlight" aria-hidden="true"></div>
+    <div class="layout" id="top">
+      ${sidebar()}
+      <main id="main" class="content" tabindex="-1">
+        ${aboutSection()}
+        ${projectsSection()}
+        ${skillsSection()}
+        ${journeySection()}
+        ${contactSection()}
+        ${footer()}
+      </main>
+    </div>`;
 }

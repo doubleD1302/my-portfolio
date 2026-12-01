@@ -9,21 +9,21 @@ export interface BackgroundEntry {
 
 export const background: BackgroundEntry[] = [
   {
+    period: { en: '2026 – now', vi: '2026 – nay' },
+    title: { en: 'Independent app developer', vi: 'Phát triển ứng dụng độc lập' },
+    place: { en: 'Personal and open-source projects', vi: 'Dự án cá nhân và mã nguồn mở' },
+    description: {
+      en: 'Built and shipped apps on my own: a POS system for a small business, a native iOS app, and Android and Windows apps released through GitHub with auto-update, downloaded more than 8,500 times.',
+      vi: 'Tự làm và phát hành ứng dụng: hệ thống bán hàng cho một hộ kinh doanh, app iOS native, và các app Android, Windows phát hành qua GitHub có tự cập nhật, đạt hơn 8.500 lượt tải.'
+    }
+  },
+  {
     period: { en: 'Expected 2027', vi: 'Dự kiến 2027' },
     title: { en: 'B.Sc. in Software Engineering', vi: 'Cử nhân Kỹ thuật phần mềm' },
     place: { en: 'Van Hien University', vi: 'Đại học Văn Hiến' },
     description: {
-      en: 'Coursework in object-oriented programming, data structures and algorithms, databases, web and mobile development. Several of the projects above began as course assignments.',
-      vi: 'Học lập trình hướng đối tượng, cấu trúc dữ liệu và giải thuật, cơ sở dữ liệu, lập trình web và di động. Một số dự án ở trên bắt đầu từ đồ án môn học.'
-    }
-  },
-  {
-    period: { en: '2026 – now', vi: '2026 – nay' },
-    title: { en: 'Maintainer, game translation projects', vi: 'Người duy trì các dự án Việt hóa game' },
-    place: { en: 'Volunteer, open source', vi: 'Tình nguyện, mã nguồn mở' },
-    description: {
-      en: 'I run the releases for Stella Sora Việt Hóa and CZN-VH: tooling, installers, versioning and fixes when a game update breaks the patch. Taken together, the releases have more than 8,500 downloads.',
-      vi: 'Tôi phụ trách phát hành cho Stella Sora Việt Hóa và CZN-VH: công cụ, bộ cài, đánh số phiên bản và sửa lỗi khi game cập nhật làm hỏng patch. Tổng cộng các bản phát hành có hơn 8.500 lượt tải.'
+      en: 'Coursework in object-oriented programming, data structures and algorithms, databases, and web and mobile development.',
+      vi: 'Học lập trình hướng đối tượng, cấu trúc dữ liệu và giải thuật, cơ sở dữ liệu, lập trình web và di động.'
     }
   }
 ];
